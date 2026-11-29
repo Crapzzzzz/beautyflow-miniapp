@@ -294,6 +294,10 @@
 
 <script>
     const tg = window.Telegram?.WebApp;
+console.log("Telegram object:", window.Telegram);
+console.log("WebApp object:", tg);
+console.log("Telegram version:", tg?.version);
+console.log("InitData length:", tg?.initData?.length);
 
     if (tg) {
         tg.ready();

@@ -393,11 +393,23 @@
                 return;
             }
 
-            if (!tg || !tg.initData) {
-                errorMessage.textContent =
-                    "Откройте приложение через Telegram, чтобы отправить заявку.";
-                return;
-            }
+            if (!tg) {
+    errorMessage.textContent =
+        "Проверка: Telegram WebApp не обнаружен.";
+    return;
+}
+
+if (!tg.initData) {
+    errorMessage.textContent =
+        "Проверка: Telegram WebApp найден, но initData пустой.";
+    return;
+}
+
+if (tg.initData.length > 0) {
+    errorMessage.textContent =
+        "Проверка пройдена: Telegram передал данные авторизации.";
+    return;
+}
 
             errorMessage.textContent =
                 

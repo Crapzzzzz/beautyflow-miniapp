@@ -1,0 +1,189 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Charm Studio</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: #f6f0e7;
+            color: #302820;
+            font-family: Arial, sans-serif;
+        }
+
+        .app {
+            max-width: 480px;
+            min-height: 100vh;
+            margin: auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            padding: 15px 0 25px;
+        }
+
+        .logo {
+            font-family: Georgia, serif;
+            font-size: 30px;
+            letter-spacing: 2px;
+        }
+
+        .subtitle {
+            margin-top: 5px;
+            color: #b58a52;
+            font-size: 10px;
+            letter-spacing: 4px;
+        }
+
+        .hero {
+            min-height: 490px;
+            border-radius: 25px;
+            padding: 30px;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            color: white;
+
+            background:
+                linear-gradient(
+                    to bottom,
+                    rgba(30, 20, 15, 0.05),
+                    rgba(30, 20, 15, 0.75)
+                ),
+                url("https://images.unsplash.com/photo-1604654894610-df63bc536371?w=900")
+                center / cover;
+
+            box-shadow: 0 12px 30px rgba(60, 40, 20, 0.15);
+        }
+
+        .eyebrow {
+            color: #e4c99f;
+            font-size: 11px;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+        }
+
+        h1 {
+            font-family: Georgia, serif;
+            font-size: 43px;
+            font-weight: normal;
+            line-height: 1.1;
+            margin: 15px 0;
+        }
+
+        .description {
+            font-size: 14px;
+            line-height: 1.6;
+            color: #f2e8dc;
+            margin-bottom: 25px;
+        }
+
+        .button {
+            width: 100%;
+            padding: 17px;
+            border: none;
+            border-radius: 40px;
+            background: linear-gradient(110deg, #a8783e, #d0ad78);
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .menu {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .menu-item {
+            padding: 18px 5px;
+            border: 1px solid #eadccc;
+            border-radius: 18px;
+            background: #fffaf4;
+            text-align: center;
+            font-size: 12px;
+        }
+
+        .menu-icon {
+            display: block;
+            color: #b58a52;
+            font-size: 23px;
+            margin-bottom: 8px;
+        }
+
+        .footer {
+            text-align: center;
+            color: #a89b8c;
+            font-size: 10px;
+            letter-spacing: 2px;
+            margin-top: 25px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="app">
+
+    <header class="header">
+        <div class="logo">Charm Studio</div>
+        <div class="subtitle">BEAUTY SALON</div>
+    </header>
+
+    <main class="hero">
+
+        <div class="eyebrow">Пространство красоты</div>
+
+        <h1>
+            Красота<br>
+            в деталях
+        </h1>
+
+        <p class="description">
+            Профессиональный уход, внимание к деталям
+            и время, посвящённое себе.
+        </p>
+
+        <button class="button" onclick="alert('Скоро здесь появится запись!')">
+            Записаться →
+        </button>
+
+    </main>
+
+    <nav class="menu">
+
+        <div class="menu-item">
+            <span class="menu-icon">✧</span>
+            Услуги<br>и цены
+        </div>
+
+        <div class="menu-item">
+            <span class="menu-icon">⌖</span>
+            Контакты
+        </div>
+
+        <div class="menu-item">
+            <span class="menu-icon">♡</span>
+            О салоне
+        </div>
+
+    </nav>
+
+    <footer class="footer">
+        CHARM STUDIO · BEAUTY IN EVERY DETAIL
+    </footer>
+
+</div>
+
+</body>
+</html>

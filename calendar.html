@@ -1,0 +1,411 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Выбор даты — Charm Studio</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 24px 16px 40px;
+            background: #f7f3ed;
+            color: #302c28;
+            font-family: Arial, sans-serif;
+        }
+
+        .container {
+            max-width: 520px;
+            margin: 0 auto;
+        }
+
+        .brand {
+            text-align: center;
+            color: #a4875c;
+            letter-spacing: 4px;
+            font-size: 13px;
+            margin: 12px 0 35px;
+        }
+
+        h1 {
+            text-align: center;
+            font-family: Georgia, serif;
+            font-size: 32px;
+            font-weight: normal;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #8b8177;
+            font-size: 14px;
+            margin-bottom: 30px;
+        }
+
+        .panel {
+            background: #fffdfa;
+            border: 1px solid #e8dfd3;
+            border-radius: 18px;
+            padding: 22px;
+            box-shadow: 0 8px 25px rgba(70, 55, 40, 0.05);
+        }
+
+        .month-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 22px;
+        }
+
+        .month-header button {
+            border: 1px solid #ded2c2;
+            background: transparent;
+            color: #554638;
+            border-radius: 10px;
+            width: 38px;
+            height: 38px;
+            font-size: 20px;
+            cursor: pointer;
+        }
+
+        #monthTitle {
+            font-family: Georgia, serif;
+            font-size: 20px;
+        }
+
+        .weekdays, .days {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 7px;
+            text-align: center;
+        }
+
+        .weekdays {
+            margin-bottom: 10px;
+            color: #a09588;
+            font-size: 12px;
+        }
+
+        .day {
+            border: none;
+            background: transparent;
+            border-radius: 10px;
+            min-height: 40px;
+            font-size: 14px;
+            color: #3b342e;
+            cursor: pointer;
+        }
+
+        .day:disabled {
+            color: #d5cec5;
+            cursor: default;
+        }
+
+        .day.selected {
+            background: #a88b62;
+            color: white;
+        }
+
+        h2 {
+            font-family: Georgia, serif;
+            font-size: 21px;
+            font-weight: normal;
+            margin: 28px 0 15px;
+        }
+
+        .times {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+
+        .time {
+            padding: 12px 5px;
+            border: 1px solid #ded2c2;
+            border-radius: 10px;
+            background: transparent;
+            color: #554638;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .time.selected {
+            background: #a88b62;
+            color: white;
+            border-color: #a88b62;
+        }
+
+        .time:disabled {
+            opacity: 0.35;
+            cursor: default;
+        }
+
+        .continue {
+            width: 100%;
+            margin-top: 28px;
+            padding: 16px;
+            border: none;
+            border-radius: 12px;
+            background: #302c28;
+            color: white;
+            font-size: 15px;
+            cursor: pointer;
+        }
+
+        .back {
+            display: block;
+            text-align: center;
+            margin-top: 18px;
+            color: #8b8177;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        .note {
+            text-align: center;
+            color: #a09588;
+            font-size: 12px;
+            margin-top: 18px;
+            line-height: 1.5;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+
+        <div class="brand">CHARM STUDIO</div>
+
+        <h1>Выберите дату и время</h1>
+        <p class="subtitle">Подберём удобное время для вашего визита</p>
+
+        <div class="panel">
+
+            <div class="month-header">
+                <button type="button" onclick="changeMonth(-1)">‹</button>
+                <div id="monthTitle"></div>
+                <button type="button" onclick="changeMonth(1)">›</button>
+            </div>
+
+            <div class="weekdays">
+                <div>Пн</div>
+                <div>Вт</div>
+                <div>Ср</div>
+                <div>Чт</div>
+                <div>Пт</div>
+                <div>Сб</div>
+                <div>Вс</div>
+            </div>
+
+            <div class="days" id="calendarDays"></div>
+
+            <h2>Доступное время</h2>
+            <div class="times" id="timeSlots">
+                <p style="color:#a09588; font-size:14px; grid-column:1/-1;">
+                    Сначала выберите дату
+                </p>
+            </div>
+
+            <button class="continue" type="button" onclick="continueBooking()">
+                Продолжить
+            </button>
+
+        </div>
+
+        <a class="back" href="services.html">← Вернуться к услугам</a>
+
+        <p class="note">
+            Выбор даты и времени — предварительная заявка.<br>
+            Время визита подтвердит администратор.
+        </p>
+
+    </div>
+
+    <script>
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+
+        let currentMonth = new Date(
+            today.getFullYear(),
+            today.getMonth(),
+            1
+        );
+
+        let selectedDate = null;
+        let selectedTime = null;
+
+        const monthNames = [
+            "Январь", "Февраль", "Март", "Апрель",
+            "Май", "Июнь", "Июль", "Август",
+            "Сентябрь", "Октябрь", "Ноябрь", "Декабрь"
+        ];
+
+        function renderCalendar() {
+            const year = currentMonth.getFullYear();
+            const month = currentMonth.getMonth();
+
+            document.getElementById("monthTitle").textContent =
+                monthNames[month] + " " + year;
+
+            const daysContainer = document.getElementById("calendarDays");
+            daysContainer.innerHTML = "";
+
+            const firstDay = new Date(year, month, 1);
+            let startDay = firstDay.getDay();
+
+            // Переводим начало недели на понедельник
+            startDay = (startDay + 6) % 7;
+
+            const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+            for (let i = 0; i < startDay; i++) {
+                const empty = document.createElement("div");
+                daysContainer.appendChild(empty);
+            }
+
+            for (let day = 1; day <= daysInMonth; day++) {
+                const date = new Date(year, month, day);
+                const button = document.createElement("button");
+
+                button.type = "button";
+                button.className = "day";
+                button.textContent = day;
+
+                if (date < today) {
+                    button.disabled = true;
+                }
+
+                const dateString = formatDate(date);
+
+                if (selectedDate === dateString) {
+                    button.classList.add("selected");
+                }
+
+                button.addEventListener("click", function () {
+                    selectedDate = dateString;
+                    selectedTime = null;
+                    renderCalendar();
+                    renderTimes();
+                });
+
+                daysContainer.appendChild(button);
+            }
+        }
+
+        function formatDate(date) {
+            const year = date.getFullYear();
+            const month = String(date.getMonth() + 1).padStart(2, "0");
+            const day = String(date.getDate()).padStart(2, "0");
+
+            return year + "-" + month + "-" + day;
+        }
+
+        function changeMonth(direction) {
+            const newMonth = new Date(
+                currentMonth.getFullYear(),
+                currentMonth.getMonth() + direction,
+                1
+            );
+
+            const firstAllowedMonth = new Date(
+                today.getFullYear(),
+                today.getMonth(),
+                1
+            );
+
+            if (newMonth < firstAllowedMonth) {
+                return;
+            }
+
+            currentMonth = newMonth;
+            renderCalendar();
+        }
+
+        function renderTimes() {
+            const container = document.getElementById("timeSlots");
+            container.innerHTML = "";
+
+            const availableTimes = [
+                "10:00", "11:00", "12:00",
+                "13:00", "14:00", "15:00",
+                "16:00", "17:00", "18:00",
+                "19:00"
+            ];
+
+            availableTimes.forEach(function (time) {
+                const button = document.createElement("button");
+
+                button.type = "button";
+                button.className = "time";
+                button.textContent = time;
+
+                const selectedDay = new Date(selectedDate + "T00:00:00");
+
+                if (selectedDay.getTime() === today.getTime()) {
+                    const now = new Date();
+                    const [hours, minutes] = time.split(":").map(Number);
+
+                    const slotDate = new Date();
+                    slotDate.setHours(hours, minutes, 0, 0);
+
+                    if (slotDate <= now) {
+                        button.disabled = true;
+                    }
+                }
+
+                if (selectedTime === time) {
+                    button.classList.add("selected");
+                }
+
+                button.addEventListener("click", function () {
+                    if (button.disabled) {
+                        return;
+                    }
+
+                    selectedTime = time;
+                    renderTimes();
+                });
+
+                container.appendChild(button);
+            });
+        }
+
+        function continueBooking() {
+            if (!selectedDate) {
+                alert("Пожалуйста, выберите дату.");
+                return;
+            }
+
+            if (!selectedTime) {
+                alert("Пожалуйста, выберите время.");
+                return;
+            }
+
+            const booking = {
+                date: selectedDate,
+                time: selectedTime
+            };
+
+            try {
+                localStorage.setItem(
+                    "beautyflow_booking",
+                    JSON.stringify(booking)
+                );
+
+                window.location.href = "details.html";
+
+            } catch (error) {
+                alert("Не удалось сохранить дату и время.");
+                console.error(error);
+            }
+        }
+
+        renderCalendar();
+    </script>
+</body>
+</html>

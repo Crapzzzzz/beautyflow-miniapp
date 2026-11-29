@@ -85,9 +85,13 @@
             font-size: 14px;
         }
 
-        .summary-row:last-child { border-bottom: none; }
+        .summary-row:last-child {
+            border-bottom: none;
+        }
 
-        .summary-label { color: #8a7c6d; }
+        .summary-label {
+            color: #8a7c6d;
+        }
 
         .summary-value {
             text-align: right;
@@ -117,7 +121,9 @@
             outline: none;
         }
 
-        input:focus { border-color: #b58a52; }
+        input:focus {
+            border-color: #b58a52;
+        }
 
         .consent {
             display: flex;
@@ -196,6 +202,7 @@
 </head>
 
 <body>
+
 <div class="app">
 
     <header>
@@ -240,6 +247,7 @@
         <div class="panel-title">Контактные данные</div>
 
         <form id="bookingForm">
+
             <label for="clientName">Ваше имя</label>
             <input
                 type="text"
@@ -274,15 +282,16 @@
             <button class="button" id="submitButton" type="submit">
                 Отправить заявку →
             </button>
+
         </form>
 
         <div class="hint">
-            Отправка заявки будет доступна после подключения сервера.
-            Точное время посещения подтвердит администратор.
+            После отправки заявки администратор свяжется с вами
+            для подтверждения точного времени посещения.
         </div>
     </div>
 
-    <a class="back" href="calendar.html">
+    <a class="back" href="./calendar.html">
         ← Вернуться к выбору времени
     </a>
 
@@ -293,16 +302,21 @@
 </div>
 
 <script>
+    // Получаем объект Telegram.
     const tg = window.Telegram?.WebApp;
-console.log("Telegram object:", window.Telegram);
-console.log("WebApp object:", tg);
-console.log("Telegram version:", tg?.version);
-console.log("InitData length:", tg?.initData?.length);
 
     if (tg) {
         tg.ready();
         tg.expand();
     }
+
+    // Получаем авторизационные данные Telegram.
+    // Сначала пробуем взять их напрямую из Telegram.
+    // Если они недоступны, используем сохранённые данные.
+    const telegramInitData =
+        (tg?.initData && tg.initData.length > 0)
+            ? tg.initData
+            : sessionStorage.getItem("beautyflow_telegram_init_data") || "";
 
     let service = null;
     let booking = null;
@@ -311,10 +325,12 @@ console.log("InitData length:", tg?.initData?.length);
     const servicePrice = document.getElementById("servicePrice");
     const bookingDate = document.getElementById("bookingDate");
     const bookingTime = document.getElementById("bookingTime");
+
     const errorMessage = document.getElementById("errorMessage");
     const successMessage = document.getElementById("successMessage");
     const submitButton = document.getElementById("submitButton");
 
+    // Загружаем выбранную услугу и время.
     function loadBookingData() {
         try {
             service = JSON.parse(
@@ -324,9 +340,11 @@ console.log("InitData length:", tg?.initData?.length);
             booking = JSON.parse(
                 localStorage.getItem("beautyflow_booking")
             );
+
         } catch (error) {
             errorMessage.textContent =
                 "Не удалось прочитать данные записи. Начните запись заново.";
+
             submitButton.disabled = true;
             return false;
         }
@@ -342,92 +360,104 @@ console.log("InitData length:", tg?.initData?.length);
         ) {
             errorMessage.textContent =
                 "Не хватает данных записи. Вернитесь к выбору услуги и времени.";
+
             submitButton.disabled = true;
             return false;
         }
 
         serviceName.textContent = service.name;
+
         servicePrice.textContent =
             service.price.toLocaleString("ru-RU") + " ₽";
+
         bookingDate.textContent = booking.date;
         bookingTime.textContent = booking.time;
 
         return true;
     }
 
+    // Проверяем имя.
     function validateName(name) {
         return /^[А-Яа-яЁёA-Za-z\s-]{2,60}$/.test(name.trim());
     }
 
+    // Проверяем телефон.
     function validatePhone(phone) {
         const digits = phone.replace(/\D/g, "");
+
         return /^[+\d\s()\-]+$/.test(phone) &&
             digits.length >= 10 &&
             digits.length <= 15;
     }
 
+    // Отправляем заявку.
     document.getElementById("bookingForm").addEventListener(
         "submit",
         async function(event) {
+
             event.preventDefault();
 
             errorMessage.textContent = "";
             successMessage.textContent = "";
 
-            const name = document.getElementById("clientName").value.trim();
-            const phone = document.getElementById("clientPhone").value.trim();
+            const name =
+                document.getElementById("clientName").value.trim();
+
+            const phone =
+                document.getElementById("clientPhone").value.trim();
+
             const consent =
                 document.getElementById("personalConsent").checked;
 
             if (!validateName(name)) {
                 errorMessage.textContent =
                     "Введите имя: минимум 2 буквы, без цифр и специальных символов.";
+
                 return;
             }
 
             if (!validatePhone(phone)) {
                 errorMessage.textContent =
                     "Проверьте номер телефона. Введите от 10 до 15 цифр.";
+
                 return;
             }
 
             if (!consent) {
                 errorMessage.textContent =
                     "Необходимо согласие на обработку персональных данных.";
+
                 return;
             }
 
-            if (!tg) {
-    errorMessage.textContent =
-        "Проверка: Telegram WebApp не обнаружен.";
-    return;
-}
+            if (!telegramInitData) {
+                errorMessage.textContent =
+                    "Не удалось получить данные авторизации Telegram. Закройте приложение и откройте его заново.";
 
-if (!tg.initData) {
-    errorMessage.textContent =
-        "Проверка: Telegram WebApp найден, но initData пустой.";
-    return;
-}
+                return;
+            }
 
-if (tg.initData.length > 0) {
-    errorMessage.textContent =
-        "Проверка пройдена: Telegram передал данные авторизации.";
-    return;
-}
+            if (!service || !booking) {
+                errorMessage.textContent =
+                    "Данные записи отсутствуют. Начните запись заново.";
 
-            errorMessage.textContent =
-                
+                return;
+            }
+
             submitButton.disabled = true;
+            submitButton.textContent = "Отправляем заявку...";
 
             try {
                 const response = await fetch(
                     "https://back-creation-adventures-counties.trycloudflare.com/booking",
                     {
                         method: "POST",
+
                         headers: {
                             "Content-Type": "application/json",
-                            "X-Telegram-Init-Data": tg.initData
+                            "X-Telegram-Init-Data": telegramInitData
                         },
+
                         body: JSON.stringify({
                             name: name,
                             phone: phone,
@@ -449,21 +479,30 @@ if (tg.initData.length > 0) {
 
                 successMessage.textContent =
                     "Заявка №" + result.booking_id +
-                    " принята! Ожидайте подтверждения администратора.";
+                    " принята! " +
+                    "Ожидайте подтверждения администратора. " +
+                    (result.admin_notice || "");
 
+                // Удаляем данные завершённой записи.
                 localStorage.removeItem("beautyflow_service");
                 localStorage.removeItem("beautyflow_booking");
 
+                submitButton.textContent = "Заявка отправлена";
+
             } catch (error) {
+
                 errorMessage.textContent =
                     error.message || "Ошибка соединения с сервером.";
-                submitButton.disabled = false;
-            }
 
+                submitButton.disabled = false;
+                submitButton.textContent = "Отправить заявку →";
+            }
         }
     );
 
+    // Показываем выбранную услугу и время.
     loadBookingData();
+
 </script>
 
 </body>
